@@ -1,0 +1,15 @@
+<!-- Add inside <ossec_config> in C:\Program Files (x86)\ossec-agent\ossec.conf, then restart the Wazuh agent service. -->
+
+<localfile>
+  <location>Microsoft-Windows-Sysmon/Operational</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+
+<localfile>
+  <location>Security</location>
+  <log_format>eventchannel</log_format>
+</localfile>
+
+<syscheck>
+  <directories realtime="yes" check_all="yes">C:\nexumi_testfiles</directories>
+</syscheck>

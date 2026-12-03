@@ -1,0 +1,12 @@
+# Copy to /var/ossec/etc/nexumi.conf  (root:wazuh, mode 640). Never commit real secrets to Git.
+[telegram]
+token = 123456:ABC-your-bot-token
+chat_id = 123456789
+
+[smtp]
+host = smtp.gmail.com
+port = 587
+user = you@example.com
+password = app-password-here
+from = you@example.com
+to = you@example.com

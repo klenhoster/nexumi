@@ -1,0 +1,11 @@
+<!-- Add inside <ossec_config> in /var/ossec/etc/ossec.conf on the Linux endpoint, then: systemctl restart wazuh-agent -->
+
+<localfile>
+  <log_format>journald</log_format>
+  <location>journald</location>
+</localfile>
+<!-- On older systems use: <localfile><log_format>syslog</log_format><location>/var/log/auth.log</location></localfile> -->
+
+<syscheck>
+  <directories realtime="yes" check_all="yes">/opt/nexumi_testfiles</directories>
+</syscheck>

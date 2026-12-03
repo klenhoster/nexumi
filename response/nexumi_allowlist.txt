@@ -1,0 +1,4 @@
+# Sources that must NEVER be auto-blocked (one IP or CIDR per line).
+# Add the Wazuh server, your admin machine and the lab gateway. Do NOT list the Kali attacker VM.
+192.168.56.1        # host-only gateway (example)
+192.168.56.10       # Wazuh server (example)

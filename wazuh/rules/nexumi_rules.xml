@@ -1,0 +1,125 @@
+<!--
+  Nexumi custom detection rules for Wazuh (4.x)
+  Install: /var/ossec/etc/rules/nexumi_rules.xml  (owner root:wazuh, mode 660)
+  Rule IDs 100100-100199 are reserved for Nexumi (custom range is 100000-120000).
+
+  IMPORTANT: parent rule IDs (60122, 5902 ...) and group names can differ between
+  Wazuh versions. Validate every rule with /var/ossec/bin/wazuh-logtest before relying on it.
+-->
+<group name="nexumi,">
+
+  <!-- ===================== T1110 Brute Force ===================== -->
+  <rule id="100101" level="10" frequency="5" timeframe="60">
+    <if_matched_group>authentication_failed</if_matched_group>
+    <program_name>sshd</program_name>
+    <same_source_ip />
+    <description>Nexumi: SSH brute force - 5+ failed logins from $(srcip) within 60s</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>nexumi,authentication_failures,ssh_bruteforce,</group>
+  </rule>
+
+  <rule id="100102" level="10" frequency="5" timeframe="60">
+    <if_matched_sid>60122</if_matched_sid>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <description>Nexumi: Windows/RDP brute force - 5+ failed logons from $(win.eventdata.ipAddress) within 60s</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>nexumi,authentication_failures,rdp_bruteforce,</group>
+  </rule>
+
+  <!-- ===================== T1059.001 PowerShell ===================== -->
+  <rule id="100110" level="9">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(\s-e(nc|ncodedcommand)?\s|frombase64string|-w(indowstyle)?\s+hidden)</field>
+    <description>Nexumi: Suspicious PowerShell flags (encoded / hidden window): $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>nexumi,powershell,</group>
+  </rule>
+
+  <rule id="100111" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\(powershell|pwsh)\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(downloadstring|downloadfile|invoke-webrequest|invoke-expression|\biex\b|net\.webclient)</field>
+    <description>Nexumi: PowerShell download / in-memory execution cradle: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <group>nexumi,powershell,high_confidence,</group>
+  </rule>
+
+  <!-- ===================== T1136 Create Account ===================== -->
+  <rule id="100120" level="10">
+    <if_group>windows</if_group>
+    <field name="win.system.eventID">^4720$</field>
+    <description>Nexumi: Local Windows user account created: $(win.eventdata.targetUserName)</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>nexumi,account_creation,</group>
+  </rule>
+
+  <rule id="100121" level="10">
+    <if_sid>5902</if_sid>
+    <description>Nexumi: New local Linux user account created</description>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <group>nexumi,account_creation,</group>
+  </rule>
+
+  <!-- ===================== T1053.005 Scheduled Task ===================== -->
+  <rule id="100130" level="9">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)\\schtasks\.exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>Nexumi: Scheduled task created via schtasks: $(win.eventdata.commandLine)</description>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <group>nexumi,persistence,scheduled_task,</group>
+  </rule>
+
+  <!-- ===================== T1046 Network Service Discovery ===================== -->
+  <!-- Needs Suricata (optional data source). -->
+  <rule id="100140" level="8">
+    <if_group>suricata</if_group>
+    <field name="alert.signature" type="pcre2">(?i)(nmap|scan|portscan)</field>
+    <description>Nexumi: Network scan detected by Suricata: $(alert.signature)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>nexumi,discovery,network_scan,</group>
+  </rule>
+
+  <!-- Endpoint-only fallback: many inbound connections from one source in a short time.
+       Needs tuning for your lab; Windows Firewall may hide blocked probes from Sysmon. -->
+  <rule id="100141" level="7" frequency="30" timeframe="15">
+    <if_matched_group>sysmon_event3</if_matched_group>
+    <field name="win.eventdata.initiated">^false$</field>
+    <same_field>win.eventdata.sourceIp</same_field>
+    <description>Nexumi: Burst of inbound connections from $(win.eventdata.sourceIp) (possible scan)</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>nexumi,discovery,network_scan,</group>
+  </rule>
+
+  <!-- ===================== T1486 Mass file change (safe simulation) ===================== -->
+  <!-- Watches only the lab test folder (see config snippets). -->
+  <rule id="100150" level="12" frequency="20" timeframe="30">
+    <if_matched_group>syscheck</if_matched_group>
+    <field name="syscheck.path" type="pcre2">(?i)nexumi_testfiles</field>
+    <description>Nexumi: Mass file modification in monitored folder (20+ changes in 30s) - ransomware-like behaviour</description>
+    <mitre>
+      <id>T1486</id>
+    </mitre>
+    <group>nexumi,impact,mass_file_change,</group>
+  </rule>
+
+</group>

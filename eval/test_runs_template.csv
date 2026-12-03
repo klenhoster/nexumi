@@ -1,0 +1,4 @@
+run_id,scenario,ruleset,is_attack,agent,start_utc
+1,ssh_bruteforce,default,1,linux-ep,2026-12-10T10:00:00Z
+2,ssh_bruteforce,custom,1,linux-ep,2026-12-10T11:00:00Z
+3,benign_admin_login,custom,0,linux-ep,2026-12-10T11:30:00Z

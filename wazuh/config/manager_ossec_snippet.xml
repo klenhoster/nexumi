@@ -1,0 +1,24 @@
+<!-- Add inside <ossec_config> in /var/ossec/etc/ossec.conf on the Wazuh MANAGER, then restart wazuh-manager. -->
+
+<!-- 1) Active response: temporary block of brute-force source on the Linux endpoint -->
+<command>
+  <name>nexumi-block</name>
+  <executable>nexumi_block.py</executable>
+  <timeout_allowed>yes</timeout_allowed>
+</command>
+
+<active-response>
+  <command>nexumi-block</command>
+  <location>local</location>          <!-- runs on the agent that raised the alert -->
+  <rules_id>100101</rules_id>         <!-- SSH brute force (high confidence) -->
+  <timeout>600</timeout>              <!-- auto-unblock after 10 minutes -->
+</active-response>
+
+<!-- 2) Notifications (Telegram / email) for Nexumi alerts of level 10+ -->
+<integration>
+  <name>custom-nexumi</name>
+  <hook_url>https://api.telegram.org</hook_url>   <!-- placeholder; real settings are in /var/ossec/etc/nexumi.conf -->
+  <group>nexumi</group>
+  <level>10</level>
+  <alert_format>json</alert_format>
+</integration>

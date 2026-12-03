@@ -1,0 +1,9 @@
+{
+  "ssh_bruteforce":  {"technique": "T1110",     "expected": {"default": ["5712", "5763"], "custom": ["100101"]}},
+  "rdp_bruteforce":  {"technique": "T1110",     "expected": {"default": ["60204"],        "custom": ["100102"]}},
+  "powershell":      {"technique": "T1059.001", "expected": {"default": [],               "custom": ["100110", "100111"]}},
+  "create_account":  {"technique": "T1136.001", "expected": {"default": [],               "custom": ["100120", "100121"]}},
+  "scheduled_task":  {"technique": "T1053.005", "expected": {"default": [],               "custom": ["100130"]}},
+  "network_scan":    {"technique": "T1046",     "expected": {"default": [],               "custom": ["100140", "100141"]}},
+  "mass_file_change":{"technique": "T1486",     "expected": {"default": [],               "custom": ["100150"]}}
+}
